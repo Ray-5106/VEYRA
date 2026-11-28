@@ -60,7 +60,7 @@ The mock serves the same website and the same API as the device, with a 7-day de
 
 ## Change the website
 
-The whole website is one file, [`site/index.html`](site/index.html), with no outside libraries, so it fits in the ESP32's flash (about 8 KB once gzipped). After editing it, pack it into the firmware folder and check that the rules still match:
+The whole website is one file, [`site/index.html`](site/index.html), with no outside libraries, so it fits in the ESP32's flash (about 13 KB once gzipped). The landing page writes the name in Playfair Display and Dancing Script (both SIL Open Font License), embedded as tiny subsets of only the letters used, so they show on the phone without internet. After editing it, pack it into the firmware folder and check that the rules still match:
 
 ```bash
 python tools/build_veyra_site.py     # site/index.html -> firmware/veyra/veyra_site.h
