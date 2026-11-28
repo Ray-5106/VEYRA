@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEYRA Health</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#10282E;--teal:#0E4D5C;--teal2:#1B6B7D;--mist:#EEF4F3;--card:#fff;--line:#D5E2E0;--amber:#C77700;--red:#B3261E;--green:#2E7D4F;--mute:#55707A}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--mist)}
+header{background:var(--teal);color:#fff;padding:14px 16px 18px}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header h1 span{font-weight:400;opacity:.8}
+header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:860px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.card h2{margin:0 0 8px;font-size:17px}
+.alert{border-radius:14px;padding:14px 16px;margin:0 0 12px;color:#fff}
+.alert b{font-size:19px;display:block;margin-bottom:4px}
+.alert ul{margin:6px 0 6px 18px;padding:0}
+.lv-NONE{background:var(--green)}.lv-SEE_DOCTOR{background:var(--amber)}.lv-URGENT{background:var(--red)}
+.live{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.live div{background:var(--mist);border-radius:10px;padding:10px;text-align:center}
+.live b{display:block;font-size:24px}
+.live small{color:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sc{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 4px;font-weight:700}
+.s0{background:#E3EEEC}.s1{background:#FCE9C4}.s3{background:#F7C6A3}.s5{background:#F2A29C}
+.why{color:var(--mute);font-size:12px}
+.scroll{overflow-x:auto}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+label.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+input[type=text],input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer;min-height:48px}
+button.big{width:100%;font-size:18px;background:var(--teal2)}
+button:focus-visible,input:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fine{font-size:12px;color:var(--mute)}
+.ok{color:var(--green);font-weight:600}
+svg text{font-size:11px;fill:var(--mute)}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>VEYRA <span>Health</span></h1>
+  <p id="sub">Your own readings, on your own device</p>
+</header>
+<main>
+  <div id="alert" class="alert lv-NONE" role="status"><b>Loading...</b></div>
+
+  <section class="card">
+    <h2>Right now</h2>
+    <div class="live">
+      <div><b id="lhr">--</b><small>pulse / min</small></div>
+      <div><b id="lsp">--</b><small>oxygen SpO2 %</small></div>
+      <div><b id="ltp">--</b><small>skin temp &deg;C</small></div>
+    </div>
+    <p class="fine" id="norm"></p>
+  </section>
+
+  <section class="card">
+    <h2>How are you feeling?</h2>
+    <p class="fine">Tick anything you have now. The device cannot feel these, so your answer matters.</p>
+    <form id="ck"></form>
+    <div class="row" style="margin-top:8px"><label for="days">For how many days?</label><input id="days" type="number" min="0" max="365" value="0" style="width:90px"></div>
+    <p><button type="button" id="cksave">Save check-in</button> <span id="ckmsg" class="fine"></span></p>
+  </section>
+
+  <section class="card">
+    <h2>Report for your doctor</h2>
+    <p>Your last 20 readings and your 20 most unusual readings, with dates. Take it to the doctor with your scan.</p>
+    <button class="big" id="pdf">Download report PDF</button>
+    <p class="fine" id="pdfmsg"></p>
+  </section>
+
+  <section class="card">
+    <h2>Your last 20 readings</h2>
+    <svg id="chart" viewBox="0 0 600 150" width="100%" role="img" aria-label="Pulse and skin temperature over the last 20 readings"></svg>
+    <div class="scroll"><table id="t_last"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Your 20 most unusual readings</h2>
+    <p class="fine">Since you got the device. Score 0 = normal for you, 10 = very unusual.</p>
+    <div class="scroll"><table id="t_ab"></table></div>
+  </section>
+
+  <section class="card">
+    <details id="profd">
+      <summary>About you (risk)</summary>
+      <p class="fine">Used only on this device and in your report.</p>
+      <label for="wearer">Name or ID on the report</label><input id="wearer" type="text" maxlength="40">
+      <label for="area">Village / district</label><input id="area" type="text" maxlength="40">
+      <form id="rk"></form>
+      <p><button type="button" id="rksave">Save</button> <span id="rkmsg" class="fine"></span></p>
+    </details>
+  </section>
+
+  <p class="fine">VEYRA is a prototype, not a medical device. It cannot see a cyst: it watches for warning signs
+  (fever, low oxygen, allergic reaction) and your symptoms, and tells you when to see a doctor. Skin temperature is
+  lower than body temperature, so "fever" means a rise from your own normal.</p>
+</main>
+
+<script>
+const SYMPTOMS={ruq_pain:"Pain or heaviness in the upper right belly",lump:"A lump or swelling in the belly",jaundice:"Yellow eyes or skin",cough:"Cough for more than 2 weeks",blood_cough:"Coughing up blood or salty clear fluid",breathless:"Chest pain or short of breath",rash:"Itchy rash or hives",fever_felt:"Feeling feverish or chills"};
+const RISKS={cattle:"Handles cattle, sheep or goats",dogs:"Has dogs at home or works with dogs",offal:"Dogs eat raw offal or slaughter waste",slaughter:"Works at a slaughterhouse or with carcasses",endemic:"Lives in an area where hydatid disease is common",family:"Someone in the family had hydatid disease"};
+const LEVEL={NONE:"No warning signs",SEE_DOCTOR:"See a doctor",URGENT:"Go to a doctor today"};
+const $=id=>document.getElementById(id);
+let S=null;
+
+function fmt(t){if(!t)return"time unknown";return new Date(t*1000).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})}
+function f1(x,d=1){return x==null||isNaN(x)?"--":Number(x).toFixed(d)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function scls(s){return s>=5?"s5":s>=3?"s3":s>=1?"s1":"s0"}
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+function boxes(form,map,sel){form.innerHTML=Object.entries(map).map(([k,v])=>`<label class="chk"><input type="checkbox" name="${k}" ${sel.includes(k)?"checked":""}><span>${esc(v)}</span></label>`).join("")}
+function picked(form){return [...form.querySelectorAll("input:checked")].map(i=>i.name)}
+
+function table(el,rows){
+  el.innerHTML="<tr><th>Date</th><th>Pulse</th><th>SpO2</th><th>Skin &deg;C</th><th>Rise</th><th>Score</th></tr>"+
+   (rows.length?rows.map(r=>`<tr><td>${fmt(r.t)}${r.why?`<div class="why">${esc(r.why)}</div>`:""}</td><td class="n">${f1(r.hr,0)}</td><td class="n">${f1(r.spo2,0)}</td><td class="n">${f1(r.temp,1)}</td><td class="n">${r.rise==null?"--":(r.rise>=0?"+":"")+f1(r.rise,1)}</td><td><span class="sc ${scls(r.score)}">${r.score}</span></td></tr>`).join(""):"<tr><td colspan=6>No readings yet.</td></tr>");
+}
+function chart(rows){
+  const W=600,H=150,P=28,el=$("chart");
+  if(rows.length<2){el.innerHTML='<text x="10" y="80">Not enough readings yet</text>';return}
+  const x=i=>P+(W-2*P)*i/(rows.length-1);
+  const hr=rows.map(r=>r.hr||0),rs=rows.map(r=>r.rise||0);
+  const hmin=Math.min(...hr)-5,hmax=Math.max(...hr)+5,y1=v=>H-20-(H-40)*(v-hmin)/(hmax-hmin||1);
+  const y2=v=>H-20-(H-40)*(v+0.5)/2.5;
+  const pl=(a,f)=>a.map((v,i)=>`${x(i).toFixed(1)},${f(v).toFixed(1)}`).join(" ");
+  el.innerHTML=`<line x1="${P}" x2="${W-P}" y1="${y2(1)}" y2="${y2(1)}" stroke="#C77700" stroke-dasharray="4 4"/>
+   <text x="${W-P-90}" y="${y2(1)-4}">fever line +1 &deg;C</text>
+   <polyline fill="none" stroke="#1B6B7D" stroke-width="2.5" points="${pl(hr,y1)}"/>
+   <polyline fill="none" stroke="#B3261E" stroke-width="2.5" points="${pl(rs,y2)}"/>
+   <text x="${P}" y="12">pulse (blue) and skin temp rise (red)</text>
+   <text x="${P}" y="${H-4}">${fmt(rows[0].t)}</text><text x="${W-P-80}" y="${H-4}">${fmt(rows[rows.length-1].t)}</text>`;
+}
+function render(){
+  const a=S.alert||{level:"NONE",reasons:[],advice:""};
+  const el=$("alert");el.className="alert lv-"+a.level;
+  el.innerHTML=`<b>${LEVEL[a.level]||a.level}</b>${a.reasons.length?"<ul>"+a.reasons.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":""}<div>${esc(a.advice)}</div>`;
+  $("sub").textContent=(S.wearer||"Wearer")+(S.area?" · "+S.area:"")+" · "+S.device;
+  const L=S.live||{};$("lhr").textContent=f1(L.hr,0);$("lsp").textContent=f1(L.spo2,0);$("ltp").textContent=f1(L.temp,1);
+  const B=S.baseline||{};$("norm").textContent=B.ready?`Your normal: pulse ${f1(B.hr,0)}, SpO2 ${f1(B.spo2,0)}%, skin ${f1(B.temp,1)} °C (learned from your own normal readings).`:"Learning your normal readings...";
+  const last=[...(S.last20||[])].reverse();table($("t_last"),last);chart(S.last20||[]);
+  table($("t_ab"),S.abnormal20||[]);
+}
+async function load(first){
+  try{S=await api("/api/state");
+    if(first){
+      if(!S.time_ok)api("/api/time",{t:Math.floor(Date.now()/1000)}).catch(()=>{});
+      const ck=(S.checkins||[])[0];boxes($("ck"),SYMPTOMS,ck?ck.symptoms:[]);$("days").value=ck?ck.days||0:0;
+      boxes($("rk"),RISKS,S.risks||[]);$("wearer").value=S.wearer||"";$("area").value=S.area||"";
+    }
+    render();
+  }catch(e){$("alert").className="alert lv-SEE_DOCTOR";$("alert").innerHTML="<b>Cannot reach the device</b><div>Connect to the VEYRA Wi-Fi and reload.</div>"}
+}
+$("cksave").onclick=async()=>{S=await api("/api/checkin",{symptoms:picked($("ck")),days:+$("days").value||0});render();$("ckmsg").textContent="Saved "+fmt(Math.floor(Date.now()/1000))};
+$("rksave").onclick=async()=>{S=await api("/api/profile",{wearer:$("wearer").value.trim(),area:$("area").value.trim(),risks:picked($("rk"))});render();$("rkmsg").textContent="Saved"};
+
+/* ---------- SHA-256 (crypto.subtle is not available on plain http://192.168.4.1) ---------- */
+function sha256(str){
+  const b=new TextEncoder().encode(str),K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+  let n=2,c=0;const pr=x=>{for(let i=2;i*i<=x;i++)if(x%i==0)return 0;return 1};
+  while(c<64){if(pr(n)){K[c]=(Math.pow(n,1/3)%1)*4294967296|0;c++}n++}
+  const l=b.length,m=new Uint8Array(((l+9+63)>>6)<<6);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);
+  dv.setUint32(m.length-4,l*8);dv.setUint32(m.length-8,Math.floor(l/536870912));
+  const r=(x,y)=>x>>>y|x<<(32-y),w=new Int32Array(64);
+  for(let o=0;o<m.length;o+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^w[i-15]>>>3,s1=r(w[i-2],17)^r(w[i-2],19)^w[i-2]>>>10;w[i]=w[i-16]+s0+w[i-7]+s1|0}
+    let [a,bb,cc,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=h+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+w[i]|0,t2=(r(a,2)^r(a,13)^r(a,22))+(a&bb^a&cc^bb&cc)|0;h=g;g=f;f=e;e=d+t1|0;d=cc;cc=bb;bb=a;a=t1+t2|0}
+    H[0]=H[0]+a|0;H[1]=H[1]+bb|0;H[2]=H[2]+cc|0;H[3]=H[3]+d|0;H[4]=H[4]+e|0;H[5]=H[5]+f|0;H[6]=H[6]+g|0;H[7]=H[7]+h|0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+
+/* ---------- tiny PDF writer: text, lines, boxes, embedded JSON ---------- */
+function asc(s){return String(s).normalize("NFKD").replace(/°/g," ").replace(/[^\x20-\x7E]/g,"").replace(/[\\()]/g,"\\$&")}
+function pdfReport(){
+  const now=Math.floor(Date.now()/1000);
+  const payload={v:1,kind:"veyra_report",device:S.device,wearer:S.wearer||"",area:S.area||"",generated:now,interval_min:S.interval_min,
+    risks:S.risks||[],baseline:S.baseline||{},last20:S.last20||[],abnormal20:S.abnormal20||[],checkins:S.checkins||[],alert:S.alert};
+  const data=JSON.stringify(payload),env=JSON.stringify({data,sha256:sha256(data)});
+  const b64=btoa(unescape(encodeURIComponent(env))).replace(/.{76}/g,"$&\n");
+  const pages=[];let ops=[];const W=595,H=842;
+  const T=(x,y,s,size=10,bold=0)=>ops.push(`BT /${bold?"F2":"F1"} ${size} Tf ${x} ${y} Td (${asc(s)}) Tj ET`);
+  const col=(r,g,b)=>ops.push(`${r} ${g} ${b} rg`),box=(x,y,w,h)=>ops.push(`${x} ${y} ${w} ${h} re f`),ln=(x1,y1,x2,y2)=>ops.push(`0.8 0.85 0.84 RG ${x1} ${y1} m ${x2} ${y2} l S`);
+  const wrap=(s,n)=>{const out=[];let cur="";for(const w of String(s).split(" ")){if((cur+" "+w).trim().length>n){out.push(cur);cur=w}else cur=(cur+" "+w).trim()}if(cur)out.push(cur);return out};
+  const head=(title)=>{col(0.055,0.30,0.36);box(0,H-60,W,60);col(1,1,1);T(40,H-38,"VEYRA Health report",18,1);T(380,H-38,title,11,1);col(0,0,0)};
+  const foot=(p)=>{col(0.33,0.44,0.48);T(40,30,`VEYRA prototype wearable, not a medical device. Page ${p} of 3. Data check SHA-256: ${sha256(data).slice(0,16)}...`,8);col(0,0,0)};
+  // page 1
+  head("Summary");let y=H-90;
+  T(40,y,`Wearer: ${S.wearer||"-"}    Area: ${S.area||"-"}    Device: ${S.device}`,11);y-=16;
+  const all=[...(S.last20||[]),...(S.abnormal20||[])].filter(r=>r.t).map(r=>r.t);
+  T(40,y,`Report made: ${fmt(now)}    Readings from ${all.length?fmt(Math.min(...all)):"-"} to ${all.length?fmt(Math.max(...all)):"-"} (one every ${S.interval_min} min)`,10);y-=26;
+  const a=S.alert;const c=a.level=="URGENT"?[0.70,0.15,0.12]:a.level=="SEE_DOCTOR"?[0.78,0.47,0]:[0.18,0.49,0.31];
+  const lines=[...a.reasons.map(r=>"- "+r),...wrap(a.advice,95)];const bh=30+lines.length*14;
+  col(...c);box(40,y-bh,W-80,bh);col(1,1,1);T(52,y-20,LEVEL[a.level]||a.level,14,1);
+  lines.forEach((l,i)=>T(52,y-38-i*14,l,10));col(0,0,0);y-=bh+24;
+  T(40,y,"Exposure risk",12,1);y-=16;(S.risks||[]).length?(S.risks||[]).forEach(k=>{T(52,y,"- "+RISKS[k],10);y-=14}):(T(52,y,"none given",10),y-=14);y-=10;
+  const ck=(S.checkins||[])[0];T(40,y,"Latest symptom check-in",12,1);y-=16;
+  if(ck){T(52,y,`${fmt(ck.t)}, for ${ck.days||0} day(s):`,10);y-=14;(ck.symptoms.length?ck.symptoms:["none ticked"]).forEach(k=>{T(64,y,"- "+(SYMPTOMS[k]||k),10);y-=14})}else{T(52,y,"none",10);y-=14}y-=10;
+  const B=S.baseline||{};T(40,y,"Wearer's own normal (learned by the device)",12,1);y-=16;
+  T(52,y,`Pulse ${f1(B.hr,0)} /min    SpO2 ${f1(B.spo2,0)} %    Skin temp ${f1(B.temp,1)} C`,10);y-=26;
+  T(40,y,"For the doctor",12,1);y-=16;
+  ["Upload this PDF into EchinoAI together with the CT scan. EchinoAI reads the data inside this file.",
+   "The device report does not change the WHO stage. It flags possible complications (fever, allergic",
+   "reaction, low oxygen) for you to confirm, the urgency, and whether to image the lungs.",
+   "Skin temperature (not core); fever = rise of 1 C or more above the wearer's own normal."].forEach(l=>{T(52,y,l,9.5);y-=13});
+  foot(1);pages.push(ops.join("\n"));
+  // pages 2 and 3: tables
+  const tab=(title,rows,p)=>{ops=[];head(title);let y=H-90;
+    T(40,y,title+(p==2?" (newest first)":" (most unusual first)"),12,1);y-=20;
+    const X=[40,150,195,240,290,330,365];["Date","Pulse","SpO2","Skin C","Rise","Score","Why"].forEach((h,i)=>T(X[i],y,h,9,1));y-=6;ln(40,y,W-40,y);y-=13;
+    rows.forEach(r=>{T(X[0],y,fmt(r.t),9);T(X[1],y,f1(r.hr,0),9);T(X[2],y,f1(r.spo2,0),9);T(X[3],y,f1(r.temp,1),9);
+      T(X[4],y,r.rise==null?"--":(r.rise>=0?"+":"")+f1(r.rise,1),9);T(X[5],y,String(r.score),9,r.score>=3);
+      const wl=wrap(r.why||"",42);T(X[6],y,wl[0]||"",8);if(wl[1]){y-=10;T(X[6],y,wl[1],8)}y-=6;ln(40,y,W-40,y);y-=13});
+    if(!rows.length)T(40,y,"No readings.",10);foot(p);pages.push(ops.join("\n"))};
+  tab("Last 20 readings",[...(S.last20||[])].reverse(),2);tab("20 most abnormal readings",S.abnormal20||[],3);
+  // assemble
+  const objs=[];const add=s=>{objs.push(s);return objs.length};
+  const cat=add(""),pgs=add(""),f1o=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),
+        f2o=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids=pages.map(c=>{const cs=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pgs} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1o} 0 R /F2 ${f2o} 0 R >> >> /Contents ${cs} 0 R >>`)});
+  const ef=add(`<< /Type /EmbeddedFile /Subtype /application#2Fjson /Length ${new TextEncoder().encode(env).length} >>\nstream\n${env}\nendstream`);
+  const fs=add(`<< /Type /Filespec /F (veyra_report.json) /UF (veyra_report.json) /EF << /F ${ef} 0 R >> /Desc (VEYRA data for EchinoAI) >>`);
+  const mark=`VEYRA-JSON-BEGIN\n${b64}\nVEYRA-JSON-END`;add(`<< /Type /VEYRAData /Length ${mark.length} >>\nstream\n${mark}\nendstream`);
+  const info=add(`<< /Title (VEYRA Health report) /Producer (VEYRA ${asc(S.device)}) /Subject (veyra_report v1) >>`);
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pgs} 0 R /Names << /EmbeddedFiles << /Names [(veyra_report.json) ${fs} 0 R] >> >> >>`;
+  objs[pgs-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`;
+  const enc=new TextEncoder();let out="%PDF-1.7\n%\xE2\xE3\xCF\xD3\n";const offs=[];let parts=[out],len=enc.encode(out).length;
+  objs.forEach((o,i)=>{offs.push(len);const s=`${i+1} 0 obj\n${o}\nendobj\n`;parts.push(s);len+=enc.encode(s).length});
+  const xref=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+
+    `trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${len}\n%%EOF\n`;
+  parts.push(xref);
+  return new Blob(parts.map(p=>enc.encode(p)),{type:"application/pdf"});
+}
+$("pdf").onclick=async()=>{
+  try{await load(false);const blob=pdfReport();const a=document.createElement("a");
+    const d=new Date(),name=`VEYRA_report_${(S.wearer||S.device).replace(/[^A-Za-z0-9]+/g,"_")}_${d.toISOString().slice(0,10)}.pdf`;
+    a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    $("pdfmsg").innerHTML=`<span class="ok">Saved ${esc(name)}</span>. Give it to your doctor with your scan.`;
+  }catch(e){$("pdfmsg").textContent="Could not make the PDF: "+e.message}
+};
+load(true);setInterval(()=>load(false),10000);
+</script>
+</body>
+</html>
