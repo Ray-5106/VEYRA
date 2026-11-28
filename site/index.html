@@ -214,10 +214,10 @@ function pdfReport(){
   const B=S.baseline||{};T(40,y,"Wearer's own normal (learned by the device)",12,1);y-=16;
   T(52,y,`Pulse ${f1(B.hr,0)} /min    SpO2 ${f1(B.spo2,0)} %    Skin temp ${f1(B.temp,1)} C`,10);y-=26;
   T(40,y,"For the doctor",12,1);y-=16;
-  ["Upload this PDF into EchinoAI together with the CT scan. EchinoAI reads the data inside this file.",
-   "The device report does not change the WHO stage. It flags possible complications (fever, allergic",
-   "reaction, low oxygen) for you to confirm, the urgency, and whether to image the lungs.",
-   "Skin temperature (not core); fever = rise of 1 C or more above the wearer's own normal."].forEach(l=>{T(52,y,l,9.5);y-=13});
+  ["The wearer brings this PDF to you. The readings and check-ins are stored inside the file with a",
+   "SHA-256 check, so software such as EchinoAI can read them when you upload it with the scan.",
+   "The report points to possible complications (fever, allergic reaction, low oxygen) for you to",
+   "confirm. Skin temperature (not core); fever = rise of 1 C or more above the wearer's own normal."].forEach(l=>{T(52,y,l,9.5);y-=13});
   foot(1);pages.push(ops.join("\n"));
   // pages 2 and 3: tables
   const tab=(title,rows,p)=>{ops=[];head(title);let y=H-90;
@@ -235,7 +235,7 @@ function pdfReport(){
   const kids=pages.map(c=>{const cs=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
     return add(`<< /Type /Page /Parent ${pgs} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1o} 0 R /F2 ${f2o} 0 R >> >> /Contents ${cs} 0 R >>`)});
   const ef=add(`<< /Type /EmbeddedFile /Subtype /application#2Fjson /Length ${new TextEncoder().encode(env).length} >>\nstream\n${env}\nendstream`);
-  const fs=add(`<< /Type /Filespec /F (veyra_report.json) /UF (veyra_report.json) /EF << /F ${ef} 0 R >> /Desc (VEYRA data for EchinoAI) >>`);
+  const fs=add(`<< /Type /Filespec /F (veyra_report.json) /UF (veyra_report.json) /EF << /F ${ef} 0 R >> /Desc (VEYRA report data) >>`);
   const mark=`VEYRA-JSON-BEGIN\n${b64}\nVEYRA-JSON-END`;add(`<< /Type /VEYRAData /Length ${mark.length} >>\nstream\n${mark}\nendstream`);
   const info=add(`<< /Title (VEYRA Health report) /Producer (VEYRA ${asc(S.device)}) /Subject (veyra_report v1) >>`);
   objs[cat-1]=`<< /Type /Catalog /Pages ${pgs} 0 R /Names << /EmbeddedFiles << /Names [(veyra_report.json) ${fs} 0 R] >> >> >>`;

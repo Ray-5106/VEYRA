@@ -1,20 +1,20 @@
-"""VEYRA Stage 0: early-warning wearable for people at high risk of hydatid disease (cystic echinococcosis).
+"""VEYRA Health: early-warning wearable for people at high risk of hydatid disease (cystic echinococcosis).
 
 Story: VEYRA is given to cattle handlers and people in endemic areas. The device keeps the wearer's LAST 20
 readings and the 20 MOST ABNORMAL readings (with dates), shows them on its own website (hosted by the ESP32),
 takes a short symptom check-in, and says "see a doctor" when warning signs appear. The wearer downloads a report
-PDF; the doctor uploads it into EchinoAI together with the CT scan.
+PDF and takes it to the doctor by hand. VEYRA needs no internet, no server and no other device.
 
-This file is the reference for the rules. The ESP32 firmware (hardware/veyra_echinoai) and the mock device
-(tools/mock_veyra_device.py) use the same numbers.
+This file is the reference for the rules and the report format. The ESP32 firmware (firmware/veyra/veyra_logic.h)
+and the mock device (mock/mock_veyra_device.py) use the same numbers: python tools/test_veyra_logic.py checks it.
 
 Honest limits (said in the app and the pitch):
   * A hydatid cyst is usually silent for years. A wearable cannot see a cyst. Vitals change only with
     COMPLICATIONS: fever (infected cyst, blocked bile duct), low oxygen + cough (lung cyst, rupture into the airway),
     pulse up + oxygen down (allergic reaction when a cyst leaks). The early symptoms (right upper belly pain, lump,
     yellow eyes, long cough) come from the symptom check-in, not from sensors.
-  * The device report NEVER changes the WHO stage (stages are defined on imaging). It changes what is around it:
-    suspected complication (doctor confirms), urgency, "check the lungs", exposure risk.
+  * The report never makes a diagnosis. It points to possible complications for the doctor to confirm, and how
+    urgent it is.
   * Skin temperature, not core temperature: "fever" = a rise from the wearer's own baseline.
 """
 import base64
@@ -200,108 +200,6 @@ def parse_report_pdf(pdf_bytes):
     if payload.get("kind") != "veyra_report":
         raise ValueError("This PDF is not a VEYRA report.")
     return payload, ok
-
-
-# ---------------------------------------------------------------- what EchinoAI does with it
-def _dates(rows):
-    return [time.strftime("%d %b %H:%M", time.localtime(r["t"])) if r.get("t") else "time unknown" for r in rows]
-
-
-def findings_from_report(payload, checksum_ok=True):
-    """Device report -> decision factors AROUND the stage (never the stage itself)."""
-    last, ab = payload.get("last20", []), payload.get("abnormal20", [])
-    allr = {(r.get("t"), r.get("hr"), r.get("spo2")): r for r in last + ab}.values()
-    allr = sorted(allr, key=lambda r: r.get("t", 0))
-    ck = sorted(payload.get("checkins", []), key=lambda c: -c.get("t", 0))
-    sym = set(ck[0]["symptoms"]) if ck else set()
-    items, comp, lungs, urgent = [], [], False, False
-
-    def rows(flag):
-        return [r for r in allr if flag in r.get("flags", [])]
-    fev = rows("fever")
-    if fev:
-        items.append({"kind": "fever", "text": f"Fever (skin temp up >= {FEVER_RISE:.0f} C from own normal) in {len(fev)} reading(s)",
-                      "dates": _dates(fev), "effect": "Possible infected cyst or blocked bile duct: check blood count, CRP, liver tests"})
-        if len(fev) >= 2:
-            comp.append("repeated fever (infection?)")
-    al = rows("allergy")
-    if al:
-        items.append({"kind": "allergy", "text": f"Pulse up + oxygen down together in {len(al)} reading(s)",
-                      "dates": _dates(al), "effect": "Possible leak or rupture with allergic reaction: urgent review"})
-        comp.append("allergic-reaction pattern (leak or rupture?)")
-        urgent = True
-    o2 = rows("spo2_low") + rows("spo2_drop")
-    if o2:
-        items.append({"kind": "oxygen", "text": f"Low oxygen in {len(o2)} reading(s)", "dates": _dates(o2),
-                      "effect": "Check the lungs (chest imaging): lung cyst?"})
-        lungs = True
-    if "jaundice" in sym:
-        items.append({"kind": "symptom", "text": SYMPTOMS["jaundice"], "dates": _dates(ck[:1]),
-                      "effect": "Possible bile duct involvement (cyst-biliary communication): check bilirubin, liver tests; PAIR is contraindicated if confirmed"})
-        comp.append("yellow eyes or skin (bile duct?)")
-    if "blood_cough" in sym:
-        items.append({"kind": "symptom", "text": SYMPTOMS["blood_cough"], "dates": _dates(ck[:1]),
-                      "effect": "Possible lung cyst rupture into the airway: urgent chest imaging"})
-        comp.append("coughing up blood or fluid (lung rupture?)")
-        lungs = urgent = True
-    if "rash" in sym:
-        items.append({"kind": "symptom", "text": SYMPTOMS["rash"], "dates": _dates(ck[:1]),
-                      "effect": "Allergic sign: possible cyst leak"})
-    if {"cough", "breathless"} & sym:
-        lungs = True
-        items.append({"kind": "symptom", "text": " / ".join(SYMPTOMS[k] for k in ("cough", "breathless") if k in sym),
-                      "dates": _dates(ck[:1]), "effect": "Check the lungs too"})
-    for k in ("ruq_pain", "lump"):
-        if k in sym:
-            items.append({"kind": "symptom", "text": SYMPTOMS[k], "dates": _dates(ck[:1]),
-                          "effect": "Fits a liver cyst; does not change the stage"})
-    alert = payload.get("alert", {})
-    if alert.get("level") == "URGENT":
-        urgent = True
-    exposure = [RISKS[k] for k in payload.get("risks", []) if k in RISKS]
-    # which value of EchinoAI's "Complication" field the doctor would confirm (rupture > biliary > infection)
-    suggest = None
-    if al or "blood_cough" in sym:
-        suggest = "rupture"
-    elif "jaundice" in sym:
-        suggest = "biliary"
-    elif len(fev) >= 2:
-        suggest = "infection"
-    ts = [r["t"] for r in allr if r.get("t")]
-    return {
-        "device": payload.get("device"), "wearer": payload.get("wearer"), "area": payload.get("area"),
-        "generated": payload.get("generated"), "checksum_ok": checksum_ok,
-        "period": {"from": min(ts) if ts else None, "to": max(ts) if ts else None, "n_last": len(last), "n_abnormal": len(ab)},
-        "device_alert": alert, "baseline": payload.get("baseline"), "exposure": exposure, "items": items,
-        "complication_suspected": bool(comp), "complication_reasons": comp, "suggested_complication": suggest,
-        "check_lungs": lungs,
-        "urgency": "URGENT" if urgent else ("SOON" if alert.get("level") == "SEE_DOCTOR" or comp else "ROUTINE"),
-        "note": ("Device findings do not change the WHO stage (stages are defined on imaging). They flag possible "
-                 "complications for the doctor to confirm, the urgency, and whether to image the lungs. "
-                 "Skin temperature and finger SpO2 from a prototype wearable, not a medical device."),
-    }
-
-
-def apply_to_result(res, findings, confirmed=False):
-    """Add the device factor to an EchinoAI analyse() result. Stage, set and probabilities are left untouched."""
-    res = dict(res)
-    res["device"] = findings
-    tr = dict(res.get("management") or {})
-    warnings = list(tr.get("warnings", []))
-    notes = list(tr.get("notes", []))
-    if findings["complication_suspected"] and confirmed:
-        notes.insert(0, "Complication confirmed by the doctor after the VEYRA report (" + ", ".join(findings["complication_reasons"]) + ").")
-    elif findings["complication_suspected"]:
-        warnings.insert(0, "VEYRA report suggests a possible complication (" + ", ".join(findings["complication_reasons"])
-                        + "). If you confirm it, the complicated-cyst pathway applies: surgery is usually preferred, "
-                          "PAIR is contraindicated with biliary communication or rupture.")
-    if findings["check_lungs"]:
-        notes.append("VEYRA report: low oxygen or chest symptoms, image the lungs too.")
-    if findings["urgency"] == "URGENT":
-        warnings.insert(0, "URGENT per VEYRA report: review today.")
-    tr["warnings"], tr["notes"] = warnings, notes
-    res["management"] = tr
-    return res
 
 
 # ---------------------------------------------------------------- demo history (mock device + tests)

@@ -1,13 +1,11 @@
-"""site/index.html -> build/veyra_site.h (gzipped bytes the ESP32 serves).
-Run after every change to the site:   python tools/build_veyra_site.py
-Then copy build/veyra_site.h into the firmware folder (EchinoAI: hardware/veyra_echinoai/veyra_site.h)."""
+"""site/index.html -> firmware/veyra/veyra_site.h (gzipped bytes the ESP32 serves).
+Run after every change to the site, before compiling:   python tools/build_veyra_site.py"""
 import gzip
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 src = os.path.join(ROOT, "site", "index.html")
-os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
-dst = os.path.join(ROOT, "build", "veyra_site.h")
+dst = os.path.join(ROOT, "firmware", "veyra", "veyra_site.h")
 raw = open(src, "rb").read()
 gz = gzip.compress(raw, 9, mtime=0)
 rows = [", ".join(f"0x{b:02x}" for b in gz[i:i + 20]) for i in range(0, len(gz), 20)]
