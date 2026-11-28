@@ -6,13 +6,40 @@
 <title>VEYRA Health</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--ink:#10282E;--teal:#0E4D5C;--teal2:#1B6B7D;--mist:#EEF4F3;--card:#fff;--line:#D5E2E0;--amber:#C77700;--red:#B3261E;--green:#2E7D4F;--mute:#55707A}
+:root{--ink:#141518;--teal:#141518;--teal2:#1E6B45;--mist:#F3EBDD;--beige2:#EADFCC;--card:#FBF7F0;--line:#E2D6C2;--amber:#C77700;--red:#C0272D;--green:#1E6B45;--mute:#5E5A50}
+@font-face{font-family:"VeyraSerif";src:url(data:font/woff2;base64,d09GMgABAAAAAAUAAA8AAAAACZgAAASmAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwqBmA/U1RBVEgAXBEICocshXMBNgIkAxwLEAAEIAWFOAcgG8wHCJ4FjnMOkRwtDjdFPPi2FfnRI43ioWe/fndmd7/p4yPmyUSaWnJrJFJTyRwanVDE9+/fyz/Z+hbKFky2WwpbEH9vUlkPwBeM5Pfx738AbM5/3DuujX3AUZhIFGGAa7ymZRPXWLhEAlo0J3YedYmUBaotw+sAFvUkgSZACqEiBBr0IQeb77R8PW5lqArA8GFU0EYTOMg6eZgEmGB1OZvjAVTIW7QQAMuuo8ROwMPAjjuct3D9YvDcOKFls2qF8nX4A/rSmfkaGIBNCHUSBRqGoJ1J2nsygH0n9xwMfqGswIaMiAcgHwMlIaMFBEiUIIG4IuwWQ4uYz9QYx5YjP0FCq9U8f9gdtW/ZgrnCPDyqan25WtCCRmIaiDMAoAxIJSmkGFY2rxOZLKPKxPnSIh9t02HiNKJuMrEzs3ph4iF9Q9Pritv+azg2eagdXVsbiq/3mb6bcKGfjkZun0d/DH2Qjw9Z5+W9fedOMG8XXLgle/o2oqibNw2wzc1BjO3iwIYRtn7rVi3wvpCaagxdrMGCh4bhwjCJekYOEHZ7d3BQOnr8Vsvf8+FRcOHm1ZsIBWUfrOY2ouY4WQ1h4raKMuqG0FOntp1uXSMD++eVJ2el6VN7iLrMCBpYGcPRGRjb04igqCmSQlEDO2LY+KlmtjKsrfXJhkqEr47sGL3BJoZbCApbmEEzrEN5UmtdkqF41xBq/CnYmuDb+3BhD1EHWM2h3fvP+U9DPhS6TbLK9mBbkAd62x/Mv/oeJFj/AF8+KiVJPMQN2vheRbJzn53C1Vqhzys9mq2wiBAS30p38Jjqz1BbUfzAXFVjuFrbkDIenLbiapqiNCdDsgr0uhy9+bIphNVXmR8UVzSEcBtf3hy7tPKhYh3cJhRuXDbhlewpbSJuPec0BifVfkaQoPrKxj7I8YGYyJrUsQZeunLi9rMJw7xiiiDnpWOk3LS83TZuG7ds8IG5qi6MsxwoaCHj99ABrzWf4kTs0MxdiYRep9Xinr/yOqqqWHafHkdlXlZJh/JXuMI436tIGnvuxbZg6AzLjMFscCFNxrHtNx+aiY4y20340WUpKWFwJxsXkvahUfjlosEILx3nDEnSDT52kww/fDNlf+oK9wbvbdTnbstp6ZIuRULFsV6BUnuA9nmBmPzzWQbjdrSgxTduttJXwOe+3h6AL7NHfv71vyX7LttloEaCIPvlH0H0f4E9IOzm1+YkFln4/1eyQC2PwKinX/ud3v//IRhqPYQah3CwgPLzyka3oCTK9cQQoGSFAcFkpZaYzyqZG36ssgnRxqroFSeZNcbFPbagKZvKgp0+mr8pPd6jRUMOYS9LthK5UiRJlo+gR4cuY4QAyRIQfKRjKZGIJUUugoMUebKREBibK0uqBHGsIm0VyJcsq7TlIaiIWJYvWx4z2rQlSQFOKhBLS5wsGSXEMZ5VIE+CJEkS2FTXVoSTZqAqDYQi1jaCnwRWSK5CRXyJOsmS6UvwwpJhXmOMbjgGLSj4qQwFiy2XLi1HovrMOfV0Yd5ma6toMirQ6dnI1EHOghRDywhFiineGCwhGWa7yseSLkUcvxB9jSUTG1BdhR0AAAA=) format("woff2");font-display:block}
+@font-face{font-family:"VeyraScript";src:url(data:font/woff2;base64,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) format("woff2");font-display:block}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--mist)}
-header{background:var(--teal);color:#fff;padding:14px 16px 18px}
-header h1{margin:0;font-size:22px;letter-spacing:.5px}
-header h1 span{font-weight:400;opacity:.8}
-header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.top{position:sticky;top:0;z-index:9;height:64px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,5vw,56px)}
+.top .lg{font:22px/1 "VeyraSerif",Georgia,serif;letter-spacing:1px;text-decoration:none;color:#fff}
+.top .lg i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3FB872;margin-left:3px;vertical-align:super}
+.top nav a{color:#fff;text-decoration:none;font-size:14px;margin-left:clamp(14px,3vw,32px)}
+.land{position:relative;min-height:calc(100svh - 64px);background:var(--mist);display:flex;flex-direction:column;justify-content:center;padding:48px clamp(20px,9vw,130px) 120px;overflow:hidden}
+.name{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;font:400 clamp(84px,17vw,200px)/.95 "VeyraSerif","Didot","Bodoni 72",Georgia,serif;color:var(--ink);letter-spacing:2px}
+.name .dot{color:var(--red)}
+.name em{font:700 .34em/1 "VeyraScript","Segoe Script",cursive;margin-left:.18em;padding:0 .12em .1em 0;background:linear-gradient(90deg,var(--green),#4E9A3A 40%,#D2552B 75%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;clip-path:inset(0 100% 0 0);animation:write 1.8s .4s cubic-bezier(.6,.1,.3,1) forwards}
+@keyframes write{to{clip-path:inset(0 0 0 0)}}
+.hey{margin:34px 0 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.hey b{font-weight:600}
+.tag{max-width:640px;margin:18px 0 0;font-size:clamp(17px,2vw,21px);line-height:1.6;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:10px;margin:28px 0 0;padding:8px 16px 8px 12px;border-radius:30px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;width:max-content}
+.chip:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.chip{--h:#1E6B4566}.chip.c-SEE_DOCTOR{--h:#C7770066}.chip.c-URGENT{--h:#C0272D66}
+.chip.c-SEE_DOCTOR{color:#8A5200}.chip.c-SEE_DOCTOR:before{background:var(--amber)}
+.chip.c-URGENT{color:var(--red)}.chip.c-URGENT:before{background:var(--red)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--h)}70%,100%{box-shadow:0 0 0 10px #0000}}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.cta a{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;border-radius:8px;text-decoration:none;font-weight:600;background:#000;color:#fff}
+.cta a.o{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.cta a:hover{background:var(--green);border-color:var(--green);color:#fff}
+.ecg{position:absolute;left:0;right:0;bottom:46px;width:100%;height:70px}
+.ecg path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 3s .8s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.foot{position:absolute;left:clamp(20px,9vw,130px);right:clamp(20px,9vw,130px);bottom:14px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.name em,.ecg path,.chip:before{animation:none;clip-path:none;stroke-dashoffset:0}}
+@media(max-width:480px){.top nav a:first-child{display:none}.foot span:last-child{display:none}}
 main{max-width:860px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
 .card h2{margin:0 0 8px;font-size:17px}
@@ -21,7 +48,7 @@ main{max-width:860px;margin:0 auto;padding:12px}
 .alert ul{margin:6px 0 6px 18px;padding:0}
 .lv-NONE{background:var(--green)}.lv-SEE_DOCTOR{background:var(--amber)}.lv-URGENT{background:var(--red)}
 .live{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.live div{background:var(--mist);border-radius:10px;padding:10px;text-align:center}
+.live div{background:var(--beige2);border-radius:10px;padding:10px;text-align:center}
 .live b{display:block;font-size:24px}
 .live small{color:var(--mute);font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -29,11 +56,11 @@ th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertic
 th{font-size:12px;color:var(--mute);font-weight:600}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 .sc{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 4px;font-weight:700}
-.s0{background:#E3EEEC}.s1{background:#FCE9C4}.s3{background:#F7C6A3}.s5{background:#F2A29C}
+.s0{background:#EFE6D6}.s1{background:#FCE9C4}.s3{background:#F7C6A3}.s5{background:#F2A29C}
 .why{color:var(--mute);font-size:12px}
 .scroll{overflow-x:auto}
 label.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
-label.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+label.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--green)}
 input[type=text],input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer;min-height:48px}
 button.big{width:100%;font-size:18px;background:var(--teal2)}
@@ -46,14 +73,21 @@ details summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<header>
-  <h1>VEYRA <span>Health</span></h1>
-  <p id="sub">Your own readings, on your own device</p>
-</header>
+<div class="top"><a class="lg" href="#land" aria-label="VEYRA home">VEYRA<i></i></a>
+  <nav aria-label="Main"><a href="#now">Right now</a><a href="#feel">Check-in</a><a href="#report">Report</a></nav></div>
+<section class="land" id="land">
+  <h1 class="name" aria-label="VEYRA Health">VEYRA<span class="dot">.</span><em>health</em></h1>
+  <p class="hey">Hi, <b id="sub">welcome</b><br>Early-warning wearable &nbsp;|&nbsp; Hydatid risk, watched quietly</p>
+  <p class="tag">Your own pulse, oxygen and skin temperature, read on your own device. No internet, no server. Only you decide what goes to your doctor.</p>
+  <span class="chip" id="lstat">Connecting to your device...</span>
+  <div class="cta"><a href="#now">See my readings</a><a class="o" href="#report">Report for my doctor</a></div>
+  <svg class="ecg" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path stroke="#141518" d="M0 40H380l14-10 12 10h30l12 22 16-58 16 50 10-14h70l18-8 16 8H700"/><path stroke="#1E6B45" d="M700 40h90l12 22 16-58 16 50 10-14h170"/><path stroke="#C0272D" d="M1014 40l14-10 12 10H1200"/></svg>
+  <div class="foot"><span>VEYRA-01 &middot; 192.168.4.1</span><span>Works offline</span></div>
+</section>
 <main>
   <div id="alert" class="alert lv-NONE" role="status"><b>Loading...</b></div>
 
-  <section class="card">
+  <section class="card" id="now">
     <h2>Right now</h2>
     <div class="live">
       <div><b id="lhr">--</b><small>pulse / min</small></div>
@@ -63,7 +97,7 @@ details summary{cursor:pointer;font-weight:600}
     <p class="fine" id="norm"></p>
   </section>
 
-  <section class="card">
+  <section class="card" id="feel">
     <h2>How are you feeling?</h2>
     <p class="fine">Tick anything you have now. The device cannot feel these, so your answer matters.</p>
     <form id="ck"></form>
@@ -71,7 +105,7 @@ details summary{cursor:pointer;font-weight:600}
     <p><button type="button" id="cksave">Save check-in</button> <span id="ckmsg" class="fine"></span></p>
   </section>
 
-  <section class="card">
+  <section class="card" id="report">
     <h2>Report for your doctor</h2>
     <p>Your last 20 readings and your 20 most unusual readings, with dates. Take it to the doctor with your scan.</p>
     <button class="big" id="pdf">Download report PDF</button>
@@ -139,9 +173,9 @@ function chart(rows){
   const pl=(a,f)=>a.map((v,i)=>`${x(i).toFixed(1)},${f(v).toFixed(1)}`).join(" ");
   el.innerHTML=`<line x1="${P}" x2="${W-P}" y1="${y2(1)}" y2="${y2(1)}" stroke="#C77700" stroke-dasharray="4 4"/>
    <text x="${W-P-90}" y="${y2(1)-4}">fever line +1 &deg;C</text>
-   <polyline fill="none" stroke="#1B6B7D" stroke-width="2.5" points="${pl(hr,y1)}"/>
-   <polyline fill="none" stroke="#B3261E" stroke-width="2.5" points="${pl(rs,y2)}"/>
-   <text x="${P}" y="12">pulse (blue) and skin temp rise (red)</text>
+   <polyline fill="none" stroke="#141518" stroke-width="2.5" points="${pl(hr,y1)}"/>
+   <polyline fill="none" stroke="#C0272D" stroke-width="2.5" points="${pl(rs,y2)}"/>
+   <text x="${P}" y="12">pulse (black) and skin temp rise (red)</text>
    <text x="${P}" y="${H-4}">${fmt(rows[0].t)}</text><text x="${W-P-80}" y="${H-4}">${fmt(rows[rows.length-1].t)}</text>`;
 }
 function render(){
@@ -149,6 +183,7 @@ function render(){
   const el=$("alert");el.className="alert lv-"+a.level;
   el.innerHTML=`<b>${LEVEL[a.level]||a.level}</b>${a.reasons.length?"<ul>"+a.reasons.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":""}<div>${esc(a.advice)}</div>`;
   $("sub").textContent=(S.wearer||"Wearer")+(S.area?" · "+S.area:"")+" · "+S.device;
+  const c=$("lstat");c.className="chip c-"+a.level;c.textContent=LEVEL[a.level]||a.level;
   const L=S.live||{};$("lhr").textContent=f1(L.hr,0);$("lsp").textContent=f1(L.spo2,0);$("ltp").textContent=f1(L.temp,1);
   const B=S.baseline||{};$("norm").textContent=B.ready?`Your normal: pulse ${f1(B.hr,0)}, SpO2 ${f1(B.spo2,0)}%, skin ${f1(B.temp,1)} °C (learned from your own normal readings).`:"Learning your normal readings...";
   const last=[...(S.last20||[])].reverse();table($("t_last"),last);chart(S.last20||[]);
@@ -162,7 +197,7 @@ async function load(first){
       boxes($("rk"),RISKS,S.risks||[]);$("wearer").value=S.wearer||"";$("area").value=S.area||"";
     }
     render();
-  }catch(e){$("alert").className="alert lv-SEE_DOCTOR";$("alert").innerHTML="<b>Cannot reach the device</b><div>Connect to the VEYRA Wi-Fi and reload.</div>"}
+  }catch(e){$("lstat").className="chip c-SEE_DOCTOR";$("lstat").textContent="Not connected to VEYRA Wi-Fi";$("alert").className="alert lv-SEE_DOCTOR";$("alert").innerHTML="<b>Cannot reach the device</b><div>Connect to the VEYRA Wi-Fi and reload.</div>"}
 }
 $("cksave").onclick=async()=>{S=await api("/api/checkin",{symptoms:picked($("ck")),days:+$("days").value||0});render();$("ckmsg").textContent="Saved "+fmt(Math.floor(Date.now()/1000))};
 $("rksave").onclick=async()=>{S=await api("/api/profile",{wearer:$("wearer").value.trim(),area:$("area").value.trim(),risks:picked($("rk"))});render();$("rkmsg").textContent="Saved"};
