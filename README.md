@@ -67,6 +67,17 @@ python tools/build_veyra_site.py     # site/index.html -> firmware/veyra/veyra_s
 python tools/test_veyra_logic.py     # C++ rules = Python rules on a demo week and 200 random weeks (needs g++)
 ```
 
+## Public website on AWS
+
+The wearable serves its own website and needs no internet. For a public link (judges, a project page), the same `site/index.html` can be put on AWS with a 7-day demo snapshot, in its own S3 bucket behind its own CloudFront link. It shares nothing with EchinoAI and no wearer data is ever sent to AWS. In AWS CloudShell, from this repo:
+
+```bash
+bash deploy/aws/publish_veyra_site.sh                  # demo week with a "See a doctor" warning
+STORY=normal bash deploy/aws/publish_veyra_site.sh     # a healthy week
+```
+
+It prints `https://xxxx.cloudfront.net` (live after 5-10 minutes the first time). The dashboard and the PDF report download work there; saving check-ins and the profile only works on the wearable. Default region is Sydney (ap-southeast-2), the only one the hackathon AWS account allows.
+
 ## Device API
 
 | Method and path | What it does |
@@ -84,6 +95,7 @@ firmware/veyra/veyra.ino       the firmware (sensors, hotspot, website, alarms, 
 firmware/veyra/veyra_logic.h   warning rules in plain C++
 firmware/veyra/veyra_site.h    the website, gzipped (made by tools/build_veyra_site.py)
 site/index.html                the website source
+deploy/aws/                     public demo copy of the website on AWS (S3 + CloudFront)
 mock/mock_veyra_device.py      laptop mock of the device (same website and API)
 mock/veyra_report.py           warning rules and report format in Python (the reference)
 tools/build_veyra_site.py      packs the website for the firmware
