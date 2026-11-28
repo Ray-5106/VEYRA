@@ -21,9 +21,8 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 .name .dot{color:var(--red)}
 .name em{font:700 .34em/1 "VeyraScript","Segoe Script",cursive;margin-left:.18em;padding:0 .12em .1em 0;background:linear-gradient(90deg,var(--green),#4E9A3A 40%,#D2552B 75%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;clip-path:inset(0 100% 0 0);animation:write 1.8s .4s cubic-bezier(.6,.1,.3,1) forwards}
 @keyframes write{to{clip-path:inset(0 0 0 0)}}
-.hey{margin:34px 0 0;font-size:18px;line-height:1.7;color:var(--ink)}
+.hey{margin:34px 0 0;font-size:clamp(20px,2.4vw,26px);line-height:1.7;color:var(--ink)}
 .hey b{font-weight:600}
-.tag{max-width:640px;margin:18px 0 0;font-size:clamp(17px,2vw,21px);line-height:1.6;color:var(--mute)}
 .chip{display:inline-flex;align-items:center;gap:10px;margin:28px 0 0;padding:8px 16px 8px 12px;border-radius:30px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;width:max-content}
 .chip:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
 .chip{--h:#1E6B4566}.chip.c-SEE_DOCTOR{--h:#C7770066}.chip.c-URGENT{--h:#C0272D66}
@@ -77,8 +76,7 @@ details summary{cursor:pointer;font-weight:600}
   <nav aria-label="Main"><a href="#now">Right now</a><a href="#feel">Check-in</a><a href="#report">Report</a></nav></div>
 <section class="land" id="land">
   <h1 class="name" aria-label="VEYRA Health">VEYRA<span class="dot">.</span><em>health</em></h1>
-  <p class="hey">Hi, <b id="sub">welcome</b><br>Early-warning wearable &nbsp;|&nbsp; Hydatid risk, watched quietly</p>
-  <p class="tag">Your own pulse, oxygen and skin temperature, read on your own device. No internet, no server. Only you decide what goes to your doctor.</p>
+  <p class="hey">Hi, <b id="sub">User</b></p>
   <span class="chip" id="lstat">Connecting to your device...</span>
   <div class="cta"><a href="#now">See my readings</a><a class="o" href="#report">Report for my doctor</a></div>
   <svg class="ecg" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path stroke="#141518" d="M0 40H380l14-10 12 10h30l12 22 16-58 16 50 10-14h70l18-8 16 8H700"/><path stroke="#1E6B45" d="M700 40h90l12 22 16-58 16 50 10-14h170"/><path stroke="#C0272D" d="M1014 40l14-10 12 10H1200"/></svg>
@@ -182,7 +180,7 @@ function render(){
   const a=S.alert||{level:"NONE",reasons:[],advice:""};
   const el=$("alert");el.className="alert lv-"+a.level;
   el.innerHTML=`<b>${LEVEL[a.level]||a.level}</b>${a.reasons.length?"<ul>"+a.reasons.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":""}<div>${esc(a.advice)}</div>`;
-  $("sub").textContent=(S.wearer||"Wearer")+(S.area?" · "+S.area:"")+" · "+S.device;
+  $("sub").textContent=S.wearer||"User";
   const c=$("lstat");c.className="chip c-"+a.level;c.textContent=LEVEL[a.level]||a.level;
   const L=S.live||{};$("lhr").textContent=f1(L.hr,0);$("lsp").textContent=f1(L.spo2,0);$("ltp").textContent=f1(L.temp,1);
   const B=S.baseline||{};$("norm").textContent=B.ready?`Your normal: pulse ${f1(B.hr,0)}, SpO2 ${f1(B.spo2,0)}%, skin ${f1(B.temp,1)} °C (learned from your own normal readings).`:"Learning your normal readings...";
