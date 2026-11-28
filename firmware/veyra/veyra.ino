@@ -205,6 +205,7 @@ void readSlowSensors() {
   }
 }
 void readGPS() { while (gpsSerial.available()) gps.encode(gpsSerial.read()); }
+bool gpsFixValid() { return gps.location.isValid() && gps.location.age() < 10000UL; }
 
 // ================= A7670C: SMS =================
 void readLTE() { while (modem.available()) Serial.write(modem.read()); }
@@ -215,7 +216,7 @@ void sendSMS(const String& text) {
   modem.print(text); modem.write(26); delay(500);              // Ctrl+Z sends
 }
 String mapsLink() {
-  if (!gps.location.isValid()) return "GPS: no fix";
+  if (!gpsFixValid()) return "GPS: no recent fix";
   return "https://maps.google.com/?q=" + String(gps.location.lat(), 6) + "," + String(gps.location.lng(), 6);
 }
 
@@ -259,9 +260,23 @@ void evaluate() {
 // ================= SD LOG =================
 void logToSD() {
   if (!sdOK) return;
+  bool needsHeader = !SD.exists("/veyra_log.csv");
+  if (!needsHeader) {
+    File existing = SD.open("/veyra_log.csv", FILE_READ);
+    needsHeader = !existing || existing.size() == 0;
+    if (existing) existing.close();
+  }
   File f = SD.open("/veyra_log.csv", FILE_APPEND);
   if (!f) return;
-  f.printf("%lu,%lu,%.1f,%.1f,%.2f,%d,%d,%.2f,%s\n", millis(), (unsigned long)time(nullptr), hr, spo2, skinTemp, gsrValue, ecgValue, az, level.c_str());
+  if (needsHeader) f.println("millis,epoch,heart_rate_bpm,spo2_pct,skin_temp_c,gsr_adc,ecg_adc,ecg_leads_off,accel_x_mps2,accel_y_mps2,accel_z_mps2,gyro_x_rad_s,gyro_y_rad_s,gyro_z_rad_s,bme_temp_c,humidity_pct,pressure_hpa,gas_kohm,gps_valid,gps_lat,gps_lon,gps_satellites,gps_hdop,alert_level");
+  f.printf("%lu,%lu,%.2f,%.2f,%.2f,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.2f,%.2f,%.2f,%.2f,%d,%.6f,%.6f,%u,%.2f,%s\n",
+    millis(), (unsigned long)time(nullptr), hr, spo2, skinTemp, gsrValue, ecgValue, leadsOff ? 1 : 0,
+    ax, ay, az, gx, gy, gz, bmeTemp, humidity, pressure, gasK,
+    gpsFixValid() ? 1 : 0,
+    gpsFixValid() ? gps.location.lat() : 0.0,
+    gpsFixValid() ? gps.location.lng() : 0.0,
+    gps.satellites.isValid() ? gps.satellites.value() : 0,
+    gps.hdop.isValid() ? gps.hdop.hdop() : 0.0, level.c_str());
   f.close();
 }
 
@@ -420,6 +435,24 @@ void sendState() {
   JsonObject lv = d["live"].to<JsonObject>();
   addNumJ(lv, "hr", fingerOn ? hr : NAN, 0); addNumJ(lv, "spo2", fingerOn ? spo2 : NAN, 0); addNumJ(lv, "temp", skinTemp, 1);
   lv["level"] = level;
+  JsonObject sn = d["sensors"].to<JsonObject>();
+  sn["oled"] = oledOK; sn["tmp117"] = tmpOK; sn["bme688"] = bmeOK;
+  sn["max30102"] = maxOK; sn["mpu6500"] = mpuOK; sn["microsd"] = sdOK; sn["littlefs"] = fsOK;
+  sn["gps_uart_configured"] = true; sn["gps_fix"] = gpsFixValid();
+  sn["lte_uart_configured"] = true; // UART is configured; modem registration is not verified by this firmware.
+  sn["ecg_input_configured"] = true; sn["ecg_leads_connected"] = !leadsOff;
+  sn["gsr_input_configured"] = true;
+  JsonObject tl = d["telemetry"].to<JsonObject>();
+  tl["ecg_adc"] = ecgValue; tl["ecg_leads_off"] = leadsOff; tl["gsr_adc"] = gsrValue;
+  addNumJ(tl, "accel_x_mps2", ax, 3); addNumJ(tl, "accel_y_mps2", ay, 3); addNumJ(tl, "accel_z_mps2", az, 3);
+  addNumJ(tl, "gyro_x_rad_s", gx, 3); addNumJ(tl, "gyro_y_rad_s", gy, 3); addNumJ(tl, "gyro_z_rad_s", gz, 3);
+  addNumJ(tl, "environment_temp_c", bmeTemp, 2); addNumJ(tl, "humidity_pct", humidity, 1);
+  addNumJ(tl, "pressure_hpa", pressure, 1); addNumJ(tl, "gas_kohm", gasK, 2);
+  tl["gps_valid"] = gpsFixValid();
+  if (gpsFixValid()) { addNumJ(tl, "gps_lat", gps.location.lat(), 6); addNumJ(tl, "gps_lon", gps.location.lng(), 6); }
+  else { tl["gps_lat"] = nullptr; tl["gps_lon"] = nullptr; }
+  tl["gps_satellites"] = gps.satellites.isValid() ? gps.satellites.value() : 0;
+  addNumJ(tl, "gps_hdop", gps.hdop.isValid() ? gps.hdop.hdop() : NAN, 2);
   JsonObject b = d["baseline"].to<JsonObject>();
   addNumJ(b, "hr", bHR.ready() ? bHR.mu : NAN, 1); addNumJ(b, "spo2", bSpO2.ready() ? bSpO2.mu : NAN, 1);
   addNumJ(b, "temp", bTemp.ready() ? bTemp.mu : NAN, 2); b["ready"] = bHR.ready() && bTemp.ready();
@@ -492,6 +525,7 @@ void setup() {
   delay(800);
   Serial.println("\nVEYRA Health starting");
   pinMode(LED_PIN, OUTPUT); pinMode(BUTTON_PIN, INPUT_PULLUP); pinMode(LO_PLUS, INPUT); pinMode(LO_MINUS, INPUT);
+  pinMode(GSR_PIN, INPUT); pinMode(ECG_PIN, INPUT);
   ledcAttach(BUZZER_PIN, 2000, 8);
   analogReadResolution(12);
 
@@ -516,6 +550,8 @@ void setup() {
   sdOK = SD.begin(SD_CS, sdSPI, 10000000);
 
   Serial.printf("OLED %d TMP117 %d BME688 %d MAX30102 %d MPU6500 %d SD %d\n", oledOK, tmpOK, bmeOK, maxOK, mpuOK, sdOK);
+  Serial.printf("ECG ADC GPIO%d (leads %s), GSR ADC GPIO%d, GPS UART1 %d/%d, LTE UART2 %d/%d\n",
+    ECG_PIN, (digitalRead(LO_PLUS) || digitalRead(LO_MINUS)) ? "OFF" : "ON", GSR_PIN, GPS_RX, GPS_TX, LTE_RX, LTE_TX);
 
   fsOK = LittleFS.begin(true);
   loadAll();
