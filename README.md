@@ -78,6 +78,8 @@ STORY=normal bash deploy/aws/publish_veyra_site.sh     # a healthy week
 
 It prints `https://xxxx.cloudfront.net` (live after 5-10 minutes the first time). The dashboard and the PDF report download work there; saving check-ins and the profile only works on the wearable. The public copy also gets a link preview picture, `robots.txt` and `sitemap.xml` with its own CloudFront address, and a "page not found" page for wrong links. Default region is Sydney (ap-southeast-2), the only one the hackathon AWS account allows.
 
+Live demo copy: **https://dxqnhy0okgehb.cloudfront.net**
+
 ## Device API
 
 | Method and path | What it does |
