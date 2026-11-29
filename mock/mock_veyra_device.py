@@ -31,7 +31,7 @@ class Device:
         self.store = vr.Store()
         self.store.last, self.store.abnormal = last, ab
         self.interval_min = interval_min
-        self.wearer, self.area, self.device = "Ravi K (cattle handler)", "Ranga Reddy, Telangana", "VEYRA-01"
+        self.wearer, self.area, self.device = "", "Ranga Reddy, Telangana", "VEYRA-01"
         if story == "normal":
             self.checkins = []
 

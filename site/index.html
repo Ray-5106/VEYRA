@@ -243,7 +243,6 @@ function render(){
   const a=S.alert||{level:"NONE",reasons:[],advice:""};
   const el=$("alert");el.className="alert lv-"+a.level;
   el.innerHTML=`<b>${LEVEL[a.level]||a.level}</b>${a.reasons.length?"<ul>"+a.reasons.map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>":""}<div>${esc(a.advice)}</div>`;
-  $("sub").textContent=S.wearer||"User";
   const c=$("lstat");c.className="chip c-"+a.level;c.textContent=LEVEL[a.level]||a.level;
   const L=S.live||{};$("lhr").textContent=f1(L.hr,0);$("lsp").textContent=f1(L.spo2,0);$("ltp").textContent=f1(L.temp,1);
   const B=S.baseline||{};$("norm").textContent=B.ready?`Your normal: pulse ${f1(B.hr,0)}, SpO2 ${f1(B.spo2,0)}%, skin ${f1(B.temp,1)} °C (learned from your own normal readings).`:"Learning your normal readings...";
