@@ -83,7 +83,7 @@ It prints `https://xxxx.cloudfront.net` (live after 5-10 minutes the first time)
 | Method and path | What it does |
 |---|---|
 | `GET /` | the website (gzipped) |
-| `GET /api/state` | wearer, area, risks, live vitals, baseline, last 20, most unusual 20, check-ins, alert, `sensors` (which parts are working) and `telemetry` (ECG, GSR, motion, gyroscope, environment, pressure/gas, GPS), shown under "All sensor readings" |
+| `GET /api/state` | wearer, area, risks, live vitals, baseline, last 20, most unusual 20, check-ins, alert, `sensors` (which parts are working) and `telemetry` (ECG, GSR, motion, gyroscope, environment, pressure/gas, GPS), all shown in the "Right now" card |
 | `POST /api/checkin` | `{"symptoms": [...], "days": n}` saves a symptom check-in |
 | `POST /api/profile` | `{"wearer": "...", "area": "...", "risks": [...]}` saves the wearer's details |
 | `POST /api/time` | the phone sets the device clock when GPS has no fix |

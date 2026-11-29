@@ -71,7 +71,8 @@ main{max-width:860px;margin:0 auto;padding:12px}
 .live{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .live div{background:var(--beige2);border-radius:10px;padding:10px;text-align:center}
 .live b{display:block;font-size:24px}
-.live small{color:var(--mute);font-size:12px}
+.live small{color:var(--mute);font-size:12px;display:block}.live em,.sens em{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);opacity:.75;margin-top:3px}
+#now .sens{margin-top:10px}.upd{font-size:12px;font-weight:400;color:var(--mute)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;color:var(--mute);font-weight:600}
@@ -92,8 +93,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #F2B705;outline-offse
 .err{color:#C0272D;font-weight:600}button:disabled{opacity:.6;cursor:wait}
 .legal{margin:28px 0 8px;font-size:13px;color:var(--mute);border-top:1px solid #0002;padding-top:14px}.legal details{margin:0 0 8px}.legal p{margin:6px 0}.legal a{color:inherit;overflow-wrap:anywhere}
 svg text{font-size:11px;fill:var(--mute)}
-.sens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.sens div{background:var(--beige2);border-radius:10px;padding:12px 14px}
+.sens{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(min-width:640px){.sens{grid-template-columns:repeat(3,1fr)}}.sens .w{grid-column:1/-1}
+.sens div{background:var(--beige2);border-radius:10px;padding:10px 12px}
 .sens b{display:block;font-size:15px}
 .sens span{display:block;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
 .sens a{color:var(--green);font-weight:600}
@@ -105,7 +106,7 @@ details summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <div class="top"><a class="lg" href="#land" aria-label="VEYRA home">VEYRA<i></i></a>
-  <nav aria-label="Main"><a href="#now">Right now</a><a href="#sensors">Sensors</a><a href="#feel">Check-in</a><a href="#report">Report</a></nav></div>
+  <nav aria-label="Main"><a href="#now">Right now</a><a href="#feel">Check-in</a><a href="#report">Report</a></nav></div>
 <section class="land" id="land">
   <h1 class="name" aria-label="VEYRA Health">VEYRA<span class="dot">.</span><em>health</em></h1>
   <p class="hey">Hi, <b id="sub">User</b></p>
@@ -118,20 +119,16 @@ details summary{cursor:pointer;font-weight:600}
   <div id="alert" class="alert lv-NONE" role="status"><b>Loading...</b></div>
 
   <section class="card" id="now">
-    <h2>Right now</h2>
+    <h2>Right now <small class="upd">updates every 10 s</small></h2>
     <div class="live">
-      <div><b id="lhr">--</b><small>pulse / min</small></div>
-      <div><b id="lsp">--</b><small>oxygen SpO2 %</small></div>
-      <div><b id="ltp">--</b><small>skin temp &deg;C</small></div>
+      <div><b id="lhr">--</b><small>pulse / min</small><em>MAX30102</em></div>
+      <div><b id="lsp">--</b><small>oxygen SpO2 %</small><em>MAX30102</em></div>
+      <div><b id="ltp">--</b><small>skin temp &deg;C</small><em>TMP117</em></div>
     </div>
     <p class="fine" id="norm"></p>
-  </section>
-
-  <section class="card" id="sensors">
-    <h2>All sensor readings</h2>
     <div class="sens" id="sens"></div>
     <p class="sstat" id="sstat"></p>
-    <p class="fine">ECG and GSR are raw ADC values (0 to 4095) for checking the sensors; they are not used for warnings yet. Updates every 10 seconds.</p>
+    <p class="fine">ECG and GSR are raw ADC values (0 to 4095) for checking the sensors; they are not used for warnings yet.</p>
   </section>
 
   <section class="card" id="feel">
@@ -233,12 +230,12 @@ function sensors(){
   if(!T){$("sens").innerHTML='<div><b>No sensor data</b><span>This firmware does not send sensor readings yet.</span></div>';$("sstat").innerHTML="";return}
   const v=(x,d)=>x==null||isNaN(x)?"--":Number(x).toFixed(d).replace(/^-(0\.?0*)$/,"$1");
   const gps=T.gps_valid&&T.gps_lat!=null?`${v(T.gps_lat,5)}, ${v(T.gps_lon,5)} · ${T.gps_satellites} sats · HDOP ${v(T.gps_hdop,1)}<br><a href="https://maps.google.com/?q=${T.gps_lat},${T.gps_lon}" target="_blank" rel="noopener">Open in Maps</a>`:`No valid GPS fix${T.gps_satellites?` · ${T.gps_satellites} sats`:""}`;
-  const tiles=[["ECG signal",`${T.ecg_adc} ADC · leads ${T.ecg_leads_off?"OFF":"ON"}`],["GSR (skin response)",`${T.gsr_adc} ADC`],
-    ["Motion / acceleration",`X ${v(T.accel_x_mps2,2)} · Y ${v(T.accel_y_mps2,2)} · Z ${v(T.accel_z_mps2,2)} m/s²`],
-    ["Gyroscope",`X ${v(T.gyro_x_rad_s,2)} · Y ${v(T.gyro_y_rad_s,2)} · Z ${v(T.gyro_z_rad_s,2)} rad/s`],
-    ["Environment",`${v(T.environment_temp_c,1)} °C · ${v(T.humidity_pct,1)}% RH`],
-    ["Pressure / gas",`${v(T.pressure_hpa,1)} hPa · ${v(T.gas_kohm,1)} kΩ`],["GPS",gps]];
-  $("sens").innerHTML=tiles.map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join("");
+  const tiles=[["ECG signal",`${T.ecg_adc} ADC · leads ${T.ecg_leads_off?"OFF":"ON"}`,"AD8232"],["GSR (skin response)",`${T.gsr_adc} ADC`,"GSR"],
+    ["Motion / acceleration",`X ${v(T.accel_x_mps2,2)} · Y ${v(T.accel_y_mps2,2)} · Z ${v(T.accel_z_mps2,2)} m/s²`,"MPU6500"],
+    ["Gyroscope",`X ${v(T.gyro_x_rad_s,2)} · Y ${v(T.gyro_y_rad_s,2)} · Z ${v(T.gyro_z_rad_s,2)} rad/s`,"MPU6500"],
+    ["Environment",`${v(T.environment_temp_c,1)} °C · ${v(T.humidity_pct,1)}% RH`,"BME688"],
+    ["Pressure / gas",`${v(T.pressure_hpa,1)} hPa · ${v(T.gas_kohm,1)} kΩ`,"BME688"],["GPS",gps,"GPS"]];
+  $("sens").innerHTML=tiles.map(([h,t,m])=>`<div${m=="GPS"?' class="w"':""}><b>${h}</b><span>${t}</span><em>${m}</em></div>`).join("");
   const st=[["OLED","oled"],["TMP117","tmp117"],["BME688","bme688"],["MAX30102","max30102"],["MPU6500","mpu6500"],["microSD","microsd"],["Flash storage","littlefs"],["GPS fix","gps_fix"],["ECG leads","ecg_leads_connected"]];
   $("sstat").innerHTML=st.filter(([,k])=>k in N).map(([n,k])=>`<i class="${N[k]?"":"no"}">${n}: ${N[k]?"OK":"not detected"}</i>`).join(" ");
 }
