@@ -45,7 +45,23 @@ class Device:
                 "interval_min": self.interval_min, "time_ok": True, "now": int(time.time()), "live": self.live(),
                 "baseline": dict(self.base, ready=True), "last20": self.store.last, "abnormal20": self.store.abnormal,
                 "checkins": sorted(self.checkins, key=lambda c: -c["t"])[:5], "alert": alert,
-                "wifi": {"mode": "mock", "ip": "localhost"}}
+                "wifi": {"mode": "mock", "ip": "localhost"},
+                "sensors": {"oled": True, "tmp117": True, "bme688": True, "max30102": True, "mpu6500": True,
+                            "microsd": True, "littlefs": True, "gps_uart_configured": True, "gps_fix": True,
+                            "lte_uart_configured": True, "ecg_input_configured": True, "ecg_leads_connected": True,
+                            "gsr_input_configured": True},
+                "telemetry": self.telemetry()}
+
+    def telemetry(self):
+        # same keys as the firmware's /api/state "telemetry" object
+        r = random.Random(int(time.time() / 5))
+        g = lambda m, s, d: round(r.gauss(m, s), d)
+        return {"ecg_adc": int(g(2050, 180, 0)), "ecg_leads_off": False, "gsr_adc": int(g(1420, 40, 0)),
+                "accel_x_mps2": g(0.4, 0.05, 3), "accel_y_mps2": g(-0.3, 0.05, 3), "accel_z_mps2": g(9.81, 0.05, 3),
+                "gyro_x_rad_s": g(0, 0.02, 3), "gyro_y_rad_s": g(0, 0.02, 3), "gyro_z_rad_s": g(0, 0.02, 3),
+                "environment_temp_c": g(31.5, 0.1, 2), "humidity_pct": g(42, 0.5, 1), "pressure_hpa": g(944.5, 0.2, 1),
+                "gas_kohm": g(310, 5, 2), "gps_valid": True, "gps_lat": 17.385044, "gps_lon": 78.486671,
+                "gps_satellites": 8, "gps_hdop": 1.1}
 
 
 class H(BaseHTTPRequestHandler):

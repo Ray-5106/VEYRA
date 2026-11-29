@@ -38,7 +38,7 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 @keyframes draw{to{stroke-dashoffset:0}}
 .foot{position:absolute;left:clamp(20px,9vw,130px);right:clamp(20px,9vw,130px);bottom:14px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.name em,.ecg path,.chip:before{animation:none;clip-path:none;stroke-dashoffset:0}}
-@media(max-width:480px){.top nav a:first-child{display:none}.foot span:last-child{display:none}}
+@media(max-width:480px){.top nav a:nth-child(-n+2){display:none}.foot span:last-child{display:none}}
 main{max-width:860px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
 .card h2{margin:0 0 8px;font-size:17px}
@@ -68,12 +68,20 @@ button:focus-visible,input:focus-visible{outline:3px solid #F2B705;outline-offse
 .fine{font-size:12px;color:var(--mute)}
 .ok{color:var(--green);font-weight:600}
 svg text{font-size:11px;fill:var(--mute)}
+.sens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sens div{background:var(--beige2);border-radius:10px;padding:12px 14px}
+.sens b{display:block;font-size:15px}
+.sens span{display:block;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.sens a{color:var(--green);font-weight:600}
+.sstat{margin:14px 0 0;font-size:13px;line-height:1.9}
+.sstat i{font-style:normal;white-space:nowrap;margin-right:6px;padding:2px 9px;border-radius:20px;background:#E4EFE6;color:var(--green)}
+.sstat i.no{background:#F8E1E1;color:var(--red)}
 details summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
 <div class="top"><a class="lg" href="#land" aria-label="VEYRA home">VEYRA<i></i></a>
-  <nav aria-label="Main"><a href="#now">Right now</a><a href="#feel">Check-in</a><a href="#report">Report</a></nav></div>
+  <nav aria-label="Main"><a href="#now">Right now</a><a href="#sensors">Sensors</a><a href="#feel">Check-in</a><a href="#report">Report</a></nav></div>
 <section class="land" id="land">
   <h1 class="name" aria-label="VEYRA Health">VEYRA<span class="dot">.</span><em>health</em></h1>
   <p class="hey">Hi, <b id="sub">User</b></p>
@@ -93,6 +101,13 @@ details summary{cursor:pointer;font-weight:600}
       <div><b id="ltp">--</b><small>skin temp &deg;C</small></div>
     </div>
     <p class="fine" id="norm"></p>
+  </section>
+
+  <section class="card" id="sensors">
+    <h2>All sensor readings</h2>
+    <div class="sens" id="sens"></div>
+    <p class="sstat" id="sstat"></p>
+    <p class="fine">ECG and GSR are raw ADC values (0 to 4095) for checking the sensors; they are not used for warnings yet. Updates every 10 seconds.</p>
   </section>
 
   <section class="card" id="feel">
@@ -176,6 +191,20 @@ function chart(rows){
    <text x="${P}" y="12">pulse (black) and skin temp rise (red)</text>
    <text x="${P}" y="${H-4}">${fmt(rows[0].t)}</text><text x="${W-P-80}" y="${H-4}">${fmt(rows[rows.length-1].t)}</text>`;
 }
+function sensors(){
+  const T=S.telemetry,N=S.sensors||{};
+  if(!T){$("sens").innerHTML='<div><b>No sensor data</b><span>This firmware does not send sensor readings yet.</span></div>';$("sstat").innerHTML="";return}
+  const v=(x,d)=>x==null||isNaN(x)?"--":Number(x).toFixed(d).replace(/^-(0\.?0*)$/,"$1");
+  const gps=T.gps_valid&&T.gps_lat!=null?`${v(T.gps_lat,5)}, ${v(T.gps_lon,5)} · ${T.gps_satellites} sats · HDOP ${v(T.gps_hdop,1)}<br><a href="https://maps.google.com/?q=${T.gps_lat},${T.gps_lon}" target="_blank" rel="noopener">Open in Maps</a>`:`No valid GPS fix${T.gps_satellites?` · ${T.gps_satellites} sats`:""}`;
+  const tiles=[["ECG signal",`${T.ecg_adc} ADC · leads ${T.ecg_leads_off?"OFF":"ON"}`],["GSR (skin response)",`${T.gsr_adc} ADC`],
+    ["Motion / acceleration",`X ${v(T.accel_x_mps2,2)} · Y ${v(T.accel_y_mps2,2)} · Z ${v(T.accel_z_mps2,2)} m/s²`],
+    ["Gyroscope",`X ${v(T.gyro_x_rad_s,2)} · Y ${v(T.gyro_y_rad_s,2)} · Z ${v(T.gyro_z_rad_s,2)} rad/s`],
+    ["Environment",`${v(T.environment_temp_c,1)} °C · ${v(T.humidity_pct,1)}% RH`],
+    ["Pressure / gas",`${v(T.pressure_hpa,1)} hPa · ${v(T.gas_kohm,1)} kΩ`],["GPS",gps]];
+  $("sens").innerHTML=tiles.map(([h,t])=>`<div><b>${h}</b><span>${t}</span></div>`).join("");
+  const st=[["OLED","oled"],["TMP117","tmp117"],["BME688","bme688"],["MAX30102","max30102"],["MPU6500","mpu6500"],["microSD","microsd"],["Flash storage","littlefs"],["GPS fix","gps_fix"],["ECG leads","ecg_leads_connected"]];
+  $("sstat").innerHTML=st.filter(([,k])=>k in N).map(([n,k])=>`<i class="${N[k]?"":"no"}">${n}: ${N[k]?"OK":"not detected"}</i>`).join(" ");
+}
 function render(){
   const a=S.alert||{level:"NONE",reasons:[],advice:""};
   const el=$("alert");el.className="alert lv-"+a.level;
@@ -186,6 +215,7 @@ function render(){
   const B=S.baseline||{};$("norm").textContent=B.ready?`Your normal: pulse ${f1(B.hr,0)}, SpO2 ${f1(B.spo2,0)}%, skin ${f1(B.temp,1)} °C (learned from your own normal readings).`:"Learning your normal readings...";
   const last=[...(S.last20||[])].reverse();table($("t_last"),last);chart(S.last20||[]);
   table($("t_ab"),S.abnormal20||[]);
+  sensors();
 }
 async function load(first){
   try{S=await api("/api/state");
