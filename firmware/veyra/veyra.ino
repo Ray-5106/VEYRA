@@ -41,7 +41,16 @@
 #include <time.h>
 #include <sys/time.h>
 #include "veyra_logic.h"     // warning rules (same as mock/veyra_report.py)
-#include "veyra_site.h"      // the VEYRA Health website, gzipped
+#include "veyra_site.h"
+// Shown for any wrong link on the wearable's website (kept tiny, plain HTML)
+static const char VEYRA_404_HTML[] =
+  "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+  "<title>Page not found - VEYRA</title><body style='margin:0;min-height:100vh;display:grid;place-items:center;"
+  "text-align:center;font-family:system-ui,sans-serif;background:#F3EBDD;color:#141518;padding:24px'>"
+  "<main><p style='font:700 64px/1 Georgia,serif;margin:0'>404</p><h1 style='font-size:20px'>This page is not on your VEYRA</h1>"
+  "<p>The link may be old or typed wrong. Your readings are safe.</p>"
+  "<p><a href='/' style='display:inline-block;background:#000;color:#fff;padding:12px 22px;border-radius:8px;"
+  "text-decoration:none'>Back to my readings</a></p></main></body></html>";      // the VEYRA Health website, gzipped
 
 // ================= SETTINGS: CHANGE THESE =================
 const char* ALERT_PHONE = "";                  // e.g. "+91XXXXXXXXXX" for SMS on RED / SOS; "" = no SMS
@@ -515,7 +524,13 @@ void setupWeb() {
     if (!nowT() && t > 1700000000) setClock(t);
     web.send(200, "application/json", "{\"ok\":true}");
   });
-  web.onNotFound([]() { web.send(404, "application/json", "{\"error\":\"not found\"}"); });
+  web.on("/robots.txt", HTTP_GET, []() {           // the wearable's own site is private: no search engines
+    web.send(200, "text/plain", "User-agent: *\nDisallow: /\n");
+  });
+  web.onNotFound([]() {                             // API: JSON error. Any other wrong link: a small 404 page.
+    if (web.uri().startsWith("/api/")) { web.send(404, "application/json", "{\"error\":\"not found\"}"); return; }
+    web.send(404, "text/html", VEYRA_404_HTML);
+  });
   web.begin();
 }
 

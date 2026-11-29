@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 import veyra_report as vr  # noqa: E402
 
 SITE = os.path.join(ROOT, "site", "index.html")
+NOT_FOUND = os.path.join(ROOT, "site", "404.html")
 LOCK = threading.Lock()
 
 
@@ -82,7 +83,11 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/state":
             with LOCK:
                 return self._send(200, self.dev.state())
-        self._send(404, {"error": "not found"})
+        if self.path == "/robots.txt":                  # same as the wearable: private, no search engines
+            return self._send(200, b"User-agent: *\nDisallow: /\n", "text/plain")
+        if self.path.startswith("/api/"):
+            return self._send(404, {"error": "not found"})
+        self._send(404, open(NOT_FOUND, "rb").read(), "text/html; charset=utf-8")
 
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)

@@ -59,6 +59,7 @@ if [ -z "$DIST_ID" ] || [ "$DIST_ID" = "None" ]; then
   fi
   CONFIG="{\"CallerReference\":\"$SITE-$(date +%s)\",\"Comment\":\"$SITE\",\"Enabled\":true,
     \"DefaultRootObject\":\"index.html\",\"HttpVersion\":\"http2and3\",\"PriceClass\":\"PriceClass_200\",
+    \"CustomErrorResponses\":{\"Quantity\":2,\"Items\":[{\"ErrorCode\":403,\"ResponsePagePath\":\"/404.html\",\"ResponseCode\":\"404\",\"ErrorCachingMinTTL\":10},{\"ErrorCode\":404,\"ResponsePagePath\":\"/404.html\",\"ResponseCode\":\"404\",\"ErrorCachingMinTTL\":10}]},
     \"Origins\":$ORIGINS,\"CacheBehaviors\":$BEHAVIORS,
     \"DefaultCacheBehavior\":{\"TargetOriginId\":\"site-s3\",\"ViewerProtocolPolicy\":\"redirect-to-https\",
       \"CachePolicyId\":\"$CACHE_OPTIMIZED\",\"Compress\":true,
@@ -78,6 +79,8 @@ aws s3api put-bucket-policy --bucket "$BUCKET" --policy "{
     \"Condition\":{\"StringEquals\":{\"AWS:SourceArn\":\"arn:aws:cloudfront::$ACCOUNT:distribution/$DIST_ID\"}}}]}"
 
 echo "== 4/4  upload $DIST"
+# Files that need the site's own address (link previews, sitemap) carry __SITE_URL__: fill it in now
+grep -rl "__SITE_URL__" "$DIST" 2>/dev/null | while read -r f; do sed -i "s#__SITE_URL__#https://$DOMAIN#g" "$f"; done
 if [ -d "$DIST/assets" ]; then        # hashed file names: cache for a year
   aws s3 sync "$DIST/assets" "s3://$BUCKET/assets" --delete --only-show-errors \
     --cache-control "public,max-age=31536000,immutable"

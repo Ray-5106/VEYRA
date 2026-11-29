@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VEYRA Health</title>
-<link rel="icon" href="data:,">
+<title>VEYRA Health · your readings</title>
+<meta name="description" content="VEYRA Health: your pulse, oxygen and skin temperature, your check-in, and a report PDF to take to your doctor. Works on the wearable's own Wi-Fi, no internet needed.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='14' y='24' font-family='Georgia,serif' font-size='22' fill='%23fff' text-anchor='middle'%3EV%3C/text%3E%3Ccircle cx='26' cy='23' r='2.6' fill='%23C0272D'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#141518;--teal:#141518;--teal2:#1E6B45;--mist:#F3EBDD;--beige2:#EADFCC;--card:#FBF7F0;--line:#E2D6C2;--amber:#C77700;--red:#C0272D;--green:#1E6B45;--mute:#5E5A50}
 @font-face{font-family:"VeyraSerif";src:url(data:font/woff2;base64,d09GMgABAAAAAAUAAA8AAAAACZgAAASmAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwqBmA/U1RBVEgAXBEICocshXMBNgIkAxwLEAAEIAWFOAcgG8wHCJ4FjnMOkRwtDjdFPPi2FfnRI43ioWe/fndmd7/p4yPmyUSaWnJrJFJTyRwanVDE9+/fyz/Z+hbKFky2WwpbEH9vUlkPwBeM5Pfx738AbM5/3DuujX3AUZhIFGGAa7ymZRPXWLhEAlo0J3YedYmUBaotw+sAFvUkgSZACqEiBBr0IQeb77R8PW5lqArA8GFU0EYTOMg6eZgEmGB1OZvjAVTIW7QQAMuuo8ROwMPAjjuct3D9YvDcOKFls2qF8nX4A/rSmfkaGIBNCHUSBRqGoJ1J2nsygH0n9xwMfqGswIaMiAcgHwMlIaMFBEiUIIG4IuwWQ4uYz9QYx5YjP0FCq9U8f9gdtW/ZgrnCPDyqan25WtCCRmIaiDMAoAxIJSmkGFY2rxOZLKPKxPnSIh9t02HiNKJuMrEzs3ph4iF9Q9Pritv+azg2eagdXVsbiq/3mb6bcKGfjkZun0d/DH2Qjw9Z5+W9fedOMG8XXLgle/o2oqibNw2wzc1BjO3iwIYRtn7rVi3wvpCaagxdrMGCh4bhwjCJekYOEHZ7d3BQOnr8Vsvf8+FRcOHm1ZsIBWUfrOY2ouY4WQ1h4raKMuqG0FOntp1uXSMD++eVJ2el6VN7iLrMCBpYGcPRGRjb04igqCmSQlEDO2LY+KlmtjKsrfXJhkqEr47sGL3BJoZbCApbmEEzrEN5UmtdkqF41xBq/CnYmuDb+3BhD1EHWM2h3fvP+U9DPhS6TbLK9mBbkAd62x/Mv/oeJFj/AF8+KiVJPMQN2vheRbJzn53C1Vqhzys9mq2wiBAS30p38Jjqz1BbUfzAXFVjuFrbkDIenLbiapqiNCdDsgr0uhy9+bIphNVXmR8UVzSEcBtf3hy7tPKhYh3cJhRuXDbhlewpbSJuPec0BifVfkaQoPrKxj7I8YGYyJrUsQZeunLi9rMJw7xiiiDnpWOk3LS83TZuG7ds8IG5qi6MsxwoaCHj99ABrzWf4kTs0MxdiYRep9Xinr/yOqqqWHafHkdlXlZJh/JXuMI436tIGnvuxbZg6AzLjMFscCFNxrHtNx+aiY4y20340WUpKWFwJxsXkvahUfjlosEILx3nDEnSDT52kww/fDNlf+oK9wbvbdTnbstp6ZIuRULFsV6BUnuA9nmBmPzzWQbjdrSgxTduttJXwOe+3h6AL7NHfv71vyX7LttloEaCIPvlH0H0f4E9IOzm1+YkFln4/1eyQC2PwKinX/ud3v//IRhqPYQah3CwgPLzyka3oCTK9cQQoGSFAcFkpZaYzyqZG36ssgnRxqroFSeZNcbFPbagKZvKgp0+mr8pPd6jRUMOYS9LthK5UiRJlo+gR4cuY4QAyRIQfKRjKZGIJUUugoMUebKREBibK0uqBHGsIm0VyJcsq7TlIaiIWJYvWx4z2rQlSQFOKhBLS5wsGSXEMZ5VIE+CJEkS2FTXVoSTZqAqDYQi1jaCnwRWSK5CRXyJOsmS6UvwwpJhXmOMbjgGLSj4qQwFiy2XLi1HovrMOfV0Yd5ma6toMirQ6dnI1EHOghRDywhFiineGCwhGWa7yseSLkUcvxB9jSUTG1BdhR0AAAA=) format("woff2");font-display:block}
@@ -67,6 +69,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #F2B705;outline-offse
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .fine{font-size:12px;color:var(--mute)}
 .ok{color:var(--green);font-weight:600}
+.err{color:#C0272D;font-weight:600}button:disabled{opacity:.6;cursor:wait}
+.legal{margin:28px 0 8px;font-size:13px;color:var(--mute);border-top:1px solid #0002;padding-top:14px}.legal details{margin:0 0 8px}.legal p{margin:6px 0}.legal a{color:inherit;overflow-wrap:anywhere}
 svg text{font-size:11px;fill:var(--mute)}
 .sens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sens div{background:var(--beige2);border-radius:10px;padding:12px 14px}
@@ -151,6 +155,19 @@ details summary{cursor:pointer;font-weight:600}
   <p class="fine">VEYRA is a prototype, not a medical device. It cannot see a cyst: it watches for warning signs
   (fever, low oxygen, allergic reaction) and your symptoms, and tells you when to see a doctor. Skin temperature is
   lower than body temperature, so "fever" means a rise from your own normal.</p>
+
+  <footer class="legal" id="legal">
+    <details><summary>Privacy</summary>
+      <p>Your readings, check-ins and name stay on this wearable. VEYRA has no account, no cloud, no cookies and no tracking.
+      Nothing leaves the device unless you download the report PDF and give it to a doctor yourself. To delete
+      everything, ask the team to reset the device.</p></details>
+    <details><summary>Terms of use</summary>
+      <p>VEYRA is a research prototype from a 24-hour hackathon. It is not a medical device and does not give a diagnosis.
+      It can miss warning signs or raise false ones. If you feel unwell, see a doctor whatever VEYRA shows. In an emergency,
+      call 108.</p></details>
+    <p>VEYRA by Team Tech_Forge &middot; DATANYX'26, MJCET, Banjara Hills, Hyderabad &middot;
+    <a href="mailto:rayhanhameed5@gmail.com">rayhanhameed5@gmail.com</a></p>
+  </footer>
 </main>
 
 <script>
@@ -227,8 +244,16 @@ async function load(first){
     render();
   }catch(e){$("lstat").className="chip c-SEE_DOCTOR";$("lstat").textContent="Not connected to VEYRA Wi-Fi";$("alert").className="alert lv-SEE_DOCTOR";$("alert").innerHTML="<b>Cannot reach the device</b><div>Connect to the VEYRA Wi-Fi and reload.</div>"}
 }
-$("cksave").onclick=async()=>{S=await api("/api/checkin",{symptoms:picked($("ck")),days:+$("days").value||0});render();$("ckmsg").textContent="Saved "+fmt(Math.floor(Date.now()/1000))};
-$("rksave").onclick=async()=>{S=await api("/api/profile",{wearer:$("wearer").value.trim(),area:$("area").value.trim(),risks:picked($("rk"))});render();$("rkmsg").textContent="Saved"};
+// Save with a clear "saving / saved / could not save" message (the public demo copy has no device to save to)
+async function save(btn,msg,path,body,ok){
+  const d=$("days");if(path=="/api/checkin"&&(d.value<0||d.value>365)){msg.className="fine err";msg.textContent="Days must be between 0 and 365.";d.focus();return}
+  btn.disabled=true;msg.className="fine";msg.textContent="Saving...";
+  try{S=await api(path,body);render();msg.className="fine ok";msg.textContent=ok()}
+  catch(e){msg.className="fine err";msg.textContent="Could not save. Saving works only when your phone is on the VEYRA Wi-Fi."}
+  finally{btn.disabled=false}
+}
+$("cksave").onclick=()=>save($("cksave"),$("ckmsg"),"/api/checkin",{symptoms:picked($("ck")),days:+$("days").value||0},()=>"Saved "+fmt(Math.floor(Date.now()/1000))+". Thank you, your doctor will see this in the report.");
+$("rksave").onclick=()=>save($("rksave"),$("rkmsg"),"/api/profile",{wearer:$("wearer").value.trim(),area:$("area").value.trim(),risks:picked($("rk"))},()=>"Saved. Your name will show on the report.");
 
 /* ---------- SHA-256 (crypto.subtle is not available on plain http://192.168.4.1) ---------- */
 function sha256(str){

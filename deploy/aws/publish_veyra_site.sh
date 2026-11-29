@@ -14,6 +14,23 @@ cd "$(dirname "$0")/../.."
 OUT=build/aws_site
 rm -rf "$OUT" && mkdir -p "$OUT/api"
 cp site/index.html "$OUT/index.html"
+cp site/404.html site/og-image.png "$OUT/"
+# Public copy only: link previews, robots and sitemap. __SITE_URL__ becomes https://<cloudfront link> in site_aws.sh.
+python3 - "$OUT/index.html" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+tags = ('<link rel="canonical" href="__SITE_URL__/">\n'
+        '<meta property="og:type" content="website">\n<meta property="og:site_name" content="VEYRA Health">\n'
+        '<meta property="og:title" content="VEYRA Health: see a doctor early">\n'
+        '<meta property="og:description" content="A wearable that learns your normal, watches for warning signs and gives you a report PDF for your doctor. Demo week.">\n'
+        '<meta property="og:url" content="__SITE_URL__/">\n<meta property="og:image" content="__SITE_URL__/og-image.png">\n'
+        '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="__SITE_URL__/og-image.png">\n')
+s = s.replace("</title>\n", "</title>\n" + tags, 1)
+open(p, "w").write(s)
+PY
+printf 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: __SITE_URL__/sitemap.xml\n' > "$OUT/robots.txt"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>__SITE_URL__/</loc><lastmod>%s</lastmod></url>\n</urlset>\n' "$(date +%F)" > "$OUT/sitemap.xml"
 python3 - "$OUT/api/state" "${STORY:-cattle_fever}" <<'PY'
 import json, os, sys
 sys.path.insert(0, os.path.join(os.getcwd(), "mock"))
