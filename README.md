@@ -60,7 +60,7 @@ The mock serves the same website and the same API as the device, with a 7-day de
 
 ## Change the website
 
-The whole website is one file, [`site/index.html`](site/index.html), with no outside libraries, so it fits in the ESP32's flash (about 13 KB once gzipped). The landing page writes the name in Playfair Display and Dancing Script (both SIL Open Font License), embedded as tiny subsets of only the letters used, so they show on the phone without internet. After editing it, pack it into the firmware folder and check that the rules still match:
+The whole website is one file, [`site/index.html`](site/index.html), with no outside libraries, so it fits in the ESP32's flash (about 16 KB once gzipped). The landing page writes the name in Playfair Display and Dancing Script (both SIL Open Font License), embedded as tiny subsets of only the letters used, so they show on the phone without internet. The greeting, status and buttons rise in after the name, cards fade up as you scroll to them, buttons and menu links react to a mouse, and the top bar and status pill are frosted glass. All of this switches off when the phone has "reduce motion" turned on. Saving a check-in shows "Saving...", then "Saved" or a clear error, and the footer holds the privacy note, the terms of use and the team's contact. A wrong link shows a small "page not found" page ([`site/404.html`](site/404.html)). After editing it, pack it into the firmware folder and check that the rules still match:
 
 ```bash
 python tools/build_veyra_site.py     # site/index.html -> firmware/veyra/veyra_site.h
@@ -76,7 +76,7 @@ bash deploy/aws/publish_veyra_site.sh                  # demo week with a "See a
 STORY=normal bash deploy/aws/publish_veyra_site.sh     # a healthy week
 ```
 
-It prints `https://xxxx.cloudfront.net` (live after 5-10 minutes the first time). The dashboard and the PDF report download work there; saving check-ins and the profile only works on the wearable. Default region is Sydney (ap-southeast-2), the only one the hackathon AWS account allows.
+It prints `https://xxxx.cloudfront.net` (live after 5-10 minutes the first time). The dashboard and the PDF report download work there; saving check-ins and the profile only works on the wearable. The public copy also gets a link preview picture, `robots.txt` and `sitemap.xml` with its own CloudFront address, and a "page not found" page for wrong links. Default region is Sydney (ap-southeast-2), the only one the hackathon AWS account allows.
 
 ## Device API
 
@@ -87,6 +87,8 @@ It prints `https://xxxx.cloudfront.net` (live after 5-10 minutes the first time)
 | `POST /api/checkin` | `{"symptoms": [...], "days": n}` saves a symptom check-in |
 | `POST /api/profile` | `{"wearer": "...", "area": "...", "risks": [...]}` saves the wearer's details |
 | `POST /api/time` | the phone sets the device clock when GPS has no fix |
+| `GET /robots.txt` | tells search engines not to list the wearable's private site |
+| any other path | a small "page not found" page (`/api/...` paths get a JSON error) |
 
 ## Layout
 
@@ -95,6 +97,8 @@ firmware/veyra/veyra.ino       the firmware (sensors, hotspot, website, alarms, 
 firmware/veyra/veyra_logic.h   warning rules in plain C++
 firmware/veyra/veyra_site.h    the website, gzipped (made by tools/build_veyra_site.py)
 site/index.html                the website source
+site/404.html                  the "page not found" page (mock and AWS copy; the firmware has its own tiny copy)
+site/og-image.png              link preview picture for the public AWS copy
 deploy/aws/                     public demo copy of the website on AWS (S3 + CloudFront)
 mock/mock_veyra_device.py      laptop mock of the device (same website and API)
 mock/veyra_report.py           warning rules and report format in Python (the reference)
