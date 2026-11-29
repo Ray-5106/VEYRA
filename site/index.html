@@ -40,6 +40,26 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 @keyframes draw{to{stroke-dashoffset:0}}
 .foot{position:absolute;left:clamp(20px,9vw,130px);right:clamp(20px,9vw,130px);bottom:14px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.name em,.ecg path,.chip:before{animation:none;clip-path:none;stroke-dashoffset:0}}
+/* motion + glass (off with reduce motion) */
+html{scroll-behavior:smooth}
+.top{background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.chip{background:rgba(251,247,240,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card{background:rgba(251,247,240,.82);box-shadow:inset 0 1px 0 #fff9,0 6px 22px #3a2a0c0d}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hey{animation:rise .7s cubic-bezier(.22,1,.36,1) .5s both}.land .chip{animation:rise .7s cubic-bezier(.22,1,.36,1) .65s both}.cta{animation:rise .7s cubic-bezier(.22,1,.36,1) .8s both}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}.rv.in{opacity:1;transform:none}
+button,.cta a,.chk,.top nav a,.card,tr{transition:background-color .2s,color .2s,border-color .2s,box-shadow .3s,transform .25s cubic-bezier(.22,1,.36,1)}
+button:active:not(:disabled),.cta a:active{transform:scale(.97)}
+.top nav a{background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0 1px;padding-bottom:2px;transition:background-size .3s}
+@media(hover:hover) and (pointer:fine){
+ button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px #0003}
+ .cta a:hover{transform:translateY(-2px)}
+ .top nav a:hover{background-size:100% 1px}
+ .card:hover{box-shadow:inset 0 1px 0 #fff9,0 12px 32px #3a2a0c1f}
+ .chk:hover{background:#EADFCC80}
+ tbody tr:hover,table tr:hover td{background:#EADFCC55}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hey,.land .chip,.cta{animation:none}.rv{opacity:1;transform:none;transition:none}*{transition:none!important}}
 @media(max-width:480px){.top nav a:nth-child(-n+2){display:none}.foot span:last-child{display:none}}
 main{max-width:860px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
@@ -342,6 +362,11 @@ $("pdf").onclick=async()=>{
     $("pdfmsg").innerHTML=`<span class="ok">Saved ${esc(name)}</span>. Give it to your doctor with your scan.`;
   }catch(e){$("pdfmsg").textContent="Could not make the PDF: "+e.message}
 };
+// Cards fade up as you scroll to them (added by script, so without script everything is simply shown)
+if("IntersectionObserver"in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll("main .card").forEach(c=>{c.classList.add("rv");io.observe(c)});
+}
 load(true);setInterval(()=>load(false),10000);
 </script>
 </body>
